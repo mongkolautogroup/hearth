@@ -1,11 +1,24 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import {
+  blocks,
+  chatMessages,
+  InsertProfile,
+  InsertUser,
+  matches,
+  profiles,
+  safetyReports,
+  swipes,
+  userRatings,
+  users,
+  verificationRequests,
+} from "../drizzle/schema";
+import { ENV } from "./_core/env";
+import { canAccessMatch, rankRoleBasedSuggestions } from "./matchingPolicy";
+import type { SafetyAssessment } from "./safety";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -18,75 +31,207 @@ export async function getDb() {
   return _db;
 }
 
-export async function upsertUser(user: InsertUser): Promise<void> {
-  if (!user.openId) {
-    throw new Error("User openId is required for upsert");
-  }
-
+async function requireDb() {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot upsert user: database not available");
-    return;
+  if (!db) throw new Error("Database is unavailable");
+  return db;
+}
+
+export async function upsertUser(user: InsertUser): Promise<void> {
+  if (!user.openId) throw new Error("User openId is required for upsert");
+  const db = await requireDb();
+  const values: InsertUser = { openId: user.openId };
+  const updateSet: Record<string, unknown> = {};
+
+  for (const field of ["name", "email", "loginMethod"] as const) {
+    if (user[field] !== undefined) {
+      values[field] = user[field] ?? null;
+      updateSet[field] = user[field] ?? null;
+    }
+  }
+  values.lastSignedIn = user.lastSignedIn ?? new Date();
+  updateSet.lastSignedIn = values.lastSignedIn;
+  if (user.role !== undefined) {
+    values.role = user.role;
+    updateSet.role = user.role;
+  } else if (user.openId === ENV.ownerOpenId) {
+    values.role = "admin";
+    updateSet.role = "admin";
   }
 
-  try {
-    const values: InsertUser = {
-      openId: user.openId,
-    };
-    const updateSet: Record<string, unknown> = {};
-
-    const textFields = ["name", "email", "loginMethod"] as const;
-    type TextField = (typeof textFields)[number];
-
-    const assignNullable = (field: TextField) => {
-      const value = user[field];
-      if (value === undefined) return;
-      const normalized = value ?? null;
-      values[field] = normalized;
-      updateSet[field] = normalized;
-    };
-
-    textFields.forEach(assignNullable);
-
-    if (user.lastSignedIn !== undefined) {
-      values.lastSignedIn = user.lastSignedIn;
-      updateSet.lastSignedIn = user.lastSignedIn;
-    }
-    if (user.role !== undefined) {
-      values.role = user.role;
-      updateSet.role = user.role;
-    } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
-    }
-
-    if (!values.lastSignedIn) {
-      values.lastSignedIn = new Date();
-    }
-
-    if (Object.keys(updateSet).length === 0) {
-      updateSet.lastSignedIn = new Date();
-    }
-
-    await db.insert(users).values(values).onDuplicateKeyUpdate({
-      set: updateSet,
-    });
-  } catch (error) {
-    console.error("[Database] Failed to upsert user:", error);
-    throw error;
-  }
+  await db.insert(users).values(values).onDuplicateKeyUpdate({ set: updateSet });
 }
 
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
-    return undefined;
-  }
-
+  if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
-  return result.length > 0 ? result[0] : undefined;
+  return result[0];
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function ensureProfile(userId: number, displayName?: string) {
+  const db = await requireDb();
+  const existing = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  if (existing[0]) return existing[0];
+  await db.insert(profiles).values({
+    userId,
+    displayName: (displayName || "สมาชิกใหม่").slice(0, 80),
+  });
+  const created = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  return created[0];
+}
+
+export async function getProfileByUserId(userId: number) {
+  const db = await requireDb();
+  const result = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  return result[0];
+}
+
+export async function updateProfile(userId: number, data: Omit<Partial<InsertProfile>, "id" | "userId">) {
+  const db = await requireDb();
+  await ensureProfile(userId);
+  await db.update(profiles).set(data).where(eq(profiles.userId, userId));
+  return getProfileByUserId(userId);
+}
+
+export async function listRoleBasedSuggestions(userId: number, limit: number) {
+  const db = await requireDb();
+  const mine = await getProfileByUserId(userId);
+  if (!mine?.memberRole) return [];
+  const candidates = await db
+    .select()
+    .from(profiles)
+    .where(eq(profiles.identityStatus, "verified"));
+  return rankRoleBasedSuggestions(mine, candidates, userId, limit);
+}
+
+export async function recordSwipe(actorUserId: number, targetUserId: number, decision: "like" | "pass") {
+  const db = await requireDb();
+  await db
+    .insert(swipes)
+    .values({ actorUserId, targetUserId, decision })
+    .onDuplicateKeyUpdate({ set: { decision, updatedAt: new Date() } });
+
+  if (decision !== "like") return { matched: false as const, match: undefined };
+  const reciprocal = await db
+    .select()
+    .from(swipes)
+    .where(
+      and(
+        eq(swipes.actorUserId, targetUserId),
+        eq(swipes.targetUserId, actorUserId),
+        eq(swipes.decision, "like")
+      )
+    )
+    .limit(1);
+  if (!reciprocal[0]) return { matched: false as const, match: undefined };
+
+  const [firstUserId, secondUserId] = [actorUserId, targetUserId].sort((a, b) => a - b);
+  await db
+    .insert(matches)
+    .values({ firstUserId, secondUserId })
+    .onDuplicateKeyUpdate({ set: { status: "active" } });
+  const created = await db
+    .select()
+    .from(matches)
+    .where(and(eq(matches.firstUserId, firstUserId), eq(matches.secondUserId, secondUserId)))
+    .limit(1);
+  return { matched: true as const, match: created[0] };
+}
+
+export async function listMatchesForUser(userId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select()
+    .from(matches)
+    .where(and(or(eq(matches.firstUserId, userId), eq(matches.secondUserId, userId)), eq(matches.status, "active")))
+    .orderBy(desc(matches.createdAt));
+  if (!rows.length) return [];
+  const peerIds = rows.map(row => (row.firstUserId === userId ? row.secondUserId : row.firstUserId));
+  const peerProfiles = await db.select().from(profiles).where(inArray(profiles.userId, peerIds));
+  const profileByUser = new Map(peerProfiles.map(profile => [profile.userId, profile]));
+  return rows.map(match => ({
+    ...match,
+    peer: profileByUser.get(match.firstUserId === userId ? match.secondUserId : match.firstUserId) ?? null,
+  }));
+}
+
+export async function isMatchParticipant(matchId: number, userId: number) {
+  const db = await requireDb();
+  const match = await db.select().from(matches).where(eq(matches.id, matchId)).limit(1);
+  return canAccessMatch(match[0], userId);
+}
+
+export async function isMatchBlocked(matchId: number, userId: number) {
+  const db = await requireDb();
+  const match = await db.select().from(matches).where(eq(matches.id, matchId)).limit(1);
+  if (!canAccessMatch(match[0], userId) || !match[0]) return false;
+  const peerUserId = match[0].firstUserId === userId ? match[0].secondUserId : match[0].firstUserId;
+  const result = await db
+    .select()
+    .from(blocks)
+    .where(
+      or(
+        and(eq(blocks.blockerUserId, userId), eq(blocks.blockedUserId, peerUserId)),
+        and(eq(blocks.blockerUserId, peerUserId), eq(blocks.blockedUserId, userId))
+      )
+    )
+    .limit(1);
+  return Boolean(result[0]);
+}
+
+export async function listMessages(matchId: number) {
+  const db = await requireDb();
+  return db.select().from(chatMessages).where(eq(chatMessages.matchId, matchId)).orderBy(chatMessages.createdAt).limit(100);
+}
+
+export async function createMessage(matchId: number, senderUserId: number, body: string, safety: SafetyAssessment) {
+  const db = await requireDb();
+  await db.insert(chatMessages).values({
+    matchId,
+    senderUserId,
+    body,
+    safetyRisk: safety.risk,
+    safetyFlags: safety.flags,
+  });
+  const result = await db.select().from(chatMessages).where(eq(chatMessages.matchId, matchId)).orderBy(desc(chatMessages.createdAt)).limit(1);
+  return result[0];
+}
+
+export async function submitVerificationRequest(userId: number) {
+  const db = await requireDb();
+  await ensureProfile(userId);
+  await db.insert(verificationRequests).values({ userId, status: "submitted", consentedAt: new Date() });
+  await db.update(profiles).set({ identityStatus: "pending" }).where(eq(profiles.userId, userId));
+}
+
+export async function submitRating(authorUserId: number, targetUserId: number, matchId: number, rating: number) {
+  const db = await requireDb();
+  await db
+    .insert(userRatings)
+    .values({ authorUserId, targetUserId, matchId, rating })
+    .onDuplicateKeyUpdate({ set: { rating } });
+}
+
+export async function getRatingSummary(targetUserId: number) {
+  const db = await requireDb();
+  const rows = await db.select().from(userRatings).where(eq(userRatings.targetUserId, targetUserId));
+  const count = rows.length;
+  const average = count ? rows.reduce((sum, row) => sum + row.rating, 0) / count : null;
+  return { count, average: average ? Math.round(average * 10) / 10 : null };
+}
+
+export async function createReport(input: {
+  reporterUserId: number;
+  targetUserId: number;
+  category: "scam" | "harassment" | "impersonation" | "inappropriate" | "other";
+  detail?: string;
+}) {
+  const db = await requireDb();
+  await db.insert(safetyReports).values(input);
+}
+
+export async function blockUser(blockerUserId: number, blockedUserId: number) {
+  const db = await requireDb();
+  await db.insert(blocks).values({ blockerUserId, blockedUserId }).onDuplicateKeyUpdate({ set: {} });
+}
