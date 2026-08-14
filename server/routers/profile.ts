@@ -1,6 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import * as db from "../db";
+import { beginKycVerification, getKycConfiguration, getKycVerificationStatus } from "../kyc/service";
+import { getServerMessage } from "../i18n";
 import { protectedProcedure, router } from "../_core/trpc";
 
 const profileInput = z.object({
@@ -23,15 +25,30 @@ export const profileRouter = router({
     .input(z.object({ limit: z.number().int().min(1).max(20).default(8) }))
     .query(({ ctx, input }) => db.listRoleBasedSuggestions(ctx.user.id, input.limit)),
   verification: router({
+    configuration: protectedProcedure.query(() => getKycConfiguration()),
+    status: protectedProcedure.query(({ ctx }) => getKycVerificationStatus(ctx.user.id)),
     start: protectedProcedure
-      .input(z.object({ consentToReview: z.literal(true) }))
-      .mutation(async ({ ctx }) => {
+      .input(z.object({ consentToReview: z.literal(true), returnUrl: z.string().url() }))
+      .mutation(async ({ ctx, input }) => {
         const profile = await db.getProfileByUserId(ctx.user.id);
         if (!profile?.memberRole) {
-          throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Complete your profile before verification." });
+          throw new TRPCError({ code: "PRECONDITION_FAILED", message: getServerMessage(ctx.req, "profile_required") });
         }
-        await db.submitVerificationRequest(ctx.user.id);
-        return { status: "pending" as const };
+        let returnUrl: URL;
+        try {
+          returnUrl = new URL(input.returnUrl);
+        } catch {
+          throw new TRPCError({ code: "BAD_REQUEST", message: getServerMessage(ctx.req, "return_url") });
+        }
+        const requestOrigin = `${ctx.req.protocol}://${ctx.req.get("host")}`;
+        if (returnUrl.origin !== requestOrigin) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: getServerMessage(ctx.req, "return_url") });
+        }
+        return beginKycVerification({
+          userId: ctx.user.id,
+          displayName: profile.displayName,
+          returnUrl: returnUrl.toString(),
+        });
       }),
   }),
 });

@@ -1,10 +1,20 @@
-import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from '@shared/const';
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
+import { ZodError } from "zod";
 import type { TrpcContext } from "./context";
+import { getServerMessage } from "../i18n";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
+  errorFormatter({ shape, error, ctx }) {
+    if (ctx && error.code === "BAD_REQUEST" && error.cause instanceof ZodError) {
+      return { ...shape, message: getServerMessage(ctx.req, "invalid_input") };
+    }
+    if (ctx && error.code === "INTERNAL_SERVER_ERROR") {
+      return { ...shape, message: getServerMessage(ctx.req, "internal_error") };
+    }
+    return shape;
+  },
 });
 
 export const router = t.router;
@@ -14,7 +24,7 @@ const requireUser = t.middleware(async opts => {
   const { ctx, next } = opts;
 
   if (!ctx.user) {
-    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+    throw new TRPCError({ code: "UNAUTHORIZED", message: getServerMessage(ctx.req, "unauthorized") });
   }
 
   return next({
@@ -32,7 +42,7 @@ export const adminProcedure = t.procedure.use(
     const { ctx, next } = opts;
 
     if (!ctx.user || ctx.user.role !== 'admin') {
-      throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+      throw new TRPCError({ code: "FORBIDDEN", message: getServerMessage(ctx.req, "admin_only") });
     }
 
     return next({

@@ -1,11 +1,11 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Chat from "@/pages/Chat";
+import Chat from "@/pages/ChatLocalized";
 import Discover from "@/pages/Discover";
 import Home from "@/pages/Home";
 import Matches from "@/pages/Matches";
 import NotFound from "@/pages/NotFound";
-import Profile from "@/pages/Profile";
+import Profile from "@/pages/ProfileLocalized";
 import Safety from "@/pages/Safety";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";

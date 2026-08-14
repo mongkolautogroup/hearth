@@ -38,13 +38,21 @@ export default function Profile() {
     { userId: profile?.userId || 0 },
     { enabled: Boolean(profile?.userId) }
   );
+  const { data: kycConfiguration } = trpc.profile.verification.configuration.useQuery(undefined, { enabled: isAuthenticated });
   const [form, setForm] = useState<FormData>(emptyForm);
   const update = trpc.profile.update.useMutation({
     onSuccess: () => { utils.profile.mine.invalidate(); toast.success("บันทึกโปรไฟล์แล้ว"); },
     onError: error => toast.error(error.message),
   });
   const verify = trpc.profile.verification.start.useMutation({
-    onSuccess: () => { utils.profile.mine.invalidate(); toast.success("ส่งคำขอยืนยันตัวตนแล้ว"); },
+    onSuccess: result => {
+      if (result.ready) {
+        toast.success("กำลังส่งต่อไปยังผู้ให้บริการยืนยันตัวตน");
+        window.location.assign(result.handoffUrl);
+        return;
+      }
+      toast.message("ยังไม่ได้ตั้งค่าผู้ให้บริการ KYC สำหรับสภาพแวดล้อมนี้");
+    },
     onError: error => toast.error(error.message),
   });
 
@@ -105,7 +113,7 @@ export default function Profile() {
 
           <aside className="space-y-5 lg:pt-14">
             <TrustScore verified={status === "verified"} average={ratingSummary?.average} count={ratingSummary?.count} />
-            <section className="rounded-[25px] border-2 border-black bg-[#D9D0FF] p-5 shadow-[5px_5px_0_#111]"><div className="flex items-start gap-3"><div className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-black bg-white"><ScanFace className="size-6" /></div><div><p className="font-display text-lg font-black uppercase">Identity check</p><p className="mt-1 text-sm leading-5 text-black/70">สถานะ: <b>{status === "pending" ? "รอตรวจสอบ" : status === "verified" ? "ยืนยันแล้ว" : "ยังไม่เริ่ม"}</b></p></div></div><div className="mt-4 rounded-xl border border-black bg-white/80 p-3 text-xs leading-5">เพื่อคุ้มครองข้อมูลส่วนบุคคล MVP นี้ <b>ยังไม่รับอัปโหลดเซลฟี่หรือบัตรประชาชนจริง</b> ปุ่มด้านล่างจำลองการส่งคำขอ โดยรุ่นใช้งานจริงควรเชื่อมต่อผู้ให้บริการ KYC ที่ผ่านการประเมินและเก็บหลักฐานนอกฐานข้อมูลแอป</div><Button onClick={() => verify.mutate({ consentToReview: true })} disabled={!profile?.memberRole || status === "pending" || verify.isPending} className="mt-4 w-full rounded-full border-2 border-black bg-black font-bold text-white hover:bg-black/80">{verify.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : <BadgeCheck className="mr-2 size-4" />}{status === "pending" ? "กำลังตรวจสอบ" : "ส่งคำขอยืนยัน"}</Button></section>
+            <section className="rounded-[25px] border-2 border-black bg-[#D9D0FF] p-5 shadow-[5px_5px_0_#111]"><div className="flex items-start gap-3"><div className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-black bg-white"><ScanFace className="size-6" /></div><div><p className="font-display text-lg font-black uppercase">Identity check</p><p className="mt-1 text-sm leading-5 text-black/70">สถานะ: <b>{status === "pending" ? "รอตรวจสอบ" : status === "verified" ? "ยืนยันแล้ว" : "ยังไม่เริ่ม"}</b></p></div></div><div className="mt-4 rounded-xl border border-black bg-white/80 p-3 text-xs leading-5">เพื่อคุ้มครองข้อมูลส่วนบุคคล SafeMatch จะส่งต่อการตรวจเซลฟี่และบัตรประชาชนไปยังผู้ให้บริการ KYC ภายนอก โดยแอปเก็บเพียงสถานะและรหัสอ้างอิงเท่านั้น</div><div className={`mt-3 rounded-xl border p-3 text-xs leading-5 ${kycConfiguration?.configured ? "border-[#147A5A] bg-[#D6F7E8]" : "border-black bg-[#FFF7C8]"}`}>{kycConfiguration?.configured ? <>พร้อมเชื่อมต่อกับ <b>{kycConfiguration.providerId}</b> เอกสารจะไม่ผ่านเซิร์ฟเวอร์ SafeMatch</> : <>ยังไม่ได้เลือกผู้ให้บริการ KYC ปุ่มเริ่มยืนยันจะพร้อมใช้งานทันทีเมื่อเพิ่ม adapter ที่ผ่านการประเมิน</>}</div><Button onClick={() => verify.mutate({ consentToReview: true, returnUrl: window.location.origin + "/profile" })} disabled={!kycConfiguration?.configured || !profile?.memberRole || status === "pending" || verify.isPending} className="mt-4 w-full rounded-full border-2 border-black bg-black font-bold text-white hover:bg-black/80">{verify.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : <BadgeCheck className="mr-2 size-4" />}{status === "pending" ? "กำลังตรวจสอบ" : kycConfiguration?.configured ? "เริ่มยืนยันกับผู้ให้บริการ" : "รอเลือกผู้ให้บริการ KYC"}</Button></section>
             <section className="rounded-[25px] border-2 border-black bg-[#D6F7E8] p-5 shadow-[5px_5px_0_#111]"><div className="flex gap-3"><Sparkles className="size-6 shrink-0" /><div><p className="font-display text-lg font-black uppercase">Ready to discover?</p><p className="mt-1 text-sm leading-5 text-black/70">บันทึกบทบาทก่อน แล้วระบบจะคัดเฉพาะโปรไฟล์บทบาทตรงข้ามที่ยืนยันตัวตนแล้ว</p><a href="/discover" className="mt-4 inline-flex items-center gap-1 text-sm font-black underline decoration-2 underline-offset-4">ไปหน้าค้นหาคู่ <ChevronRight className="size-4" /></a></div></div></section>
           </aside>
         </div>

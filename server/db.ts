@@ -16,6 +16,7 @@ import {
 import { ENV } from "./_core/env";
 import { canAccessMatch, rankRoleBasedSuggestions } from "./matchingPolicy";
 import type { SafetyAssessment } from "./safety";
+import type { KycOutcome } from "./kyc/types";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -203,6 +204,53 @@ export async function submitVerificationRequest(userId: number) {
   await ensureProfile(userId);
   await db.insert(verificationRequests).values({ userId, status: "submitted", consentedAt: new Date() });
   await db.update(profiles).set({ identityStatus: "pending" }).where(eq(profiles.userId, userId));
+}
+
+export async function recordExternalVerificationSession(input: {
+  userId: number;
+  providerId: string;
+  externalReference: string;
+}) {
+  const db = await requireDb();
+  await ensureProfile(input.userId);
+  await db.insert(verificationRequests).values({
+    userId: input.userId,
+    status: "submitted",
+    providerReference: `${input.providerId}:${input.externalReference}`,
+    consentedAt: new Date(),
+  });
+  await db.update(profiles).set({ identityStatus: "pending" }).where(eq(profiles.userId, input.userId));
+}
+
+export async function getLatestVerificationRequest(userId: number) {
+  const db = await requireDb();
+  const result = await db
+    .select()
+    .from(verificationRequests)
+    .where(eq(verificationRequests.userId, userId))
+    .orderBy(desc(verificationRequests.createdAt))
+    .limit(1);
+  return result[0];
+}
+
+export function getKycOutcomePersistence(outcome: KycOutcome) {
+  return {
+    requestStatus: (outcome === "approved" ? "approved" : outcome === "rejected" ? "rejected" : "submitted") as "submitted" | "approved" | "rejected",
+    profileStatus: (outcome === "approved" ? "verified" : outcome === "rejected" ? "limited" : "pending") as "pending" | "verified" | "limited",
+    shouldSetReviewedAt: outcome !== "pending",
+  };
+}
+
+export async function applyExternalVerificationOutcome(externalReference: string, outcome: KycOutcome) {
+  const db = await requireDb();
+  const referenceSuffix = `:${externalReference}`;
+  const records = await db.select().from(verificationRequests).orderBy(desc(verificationRequests.createdAt));
+  const record = records.find(item => item.providerReference?.endsWith(referenceSuffix));
+  if (!record) throw new Error("Unknown KYC provider reference");
+
+  const persistence = getKycOutcomePersistence(outcome);
+  await db.update(verificationRequests).set({ status: persistence.requestStatus, reviewedAt: persistence.shouldSetReviewedAt ? new Date() : null }).where(eq(verificationRequests.id, record.id));
+  await db.update(profiles).set({ identityStatus: persistence.profileStatus }).where(eq(profiles.userId, record.userId));
 }
 
 export async function submitRating(authorUserId: number, targetUserId: number, matchId: number, rating: number) {
