@@ -71,7 +71,7 @@ export default function Auth() {
           <div className="flex items-center gap-3 font-display text-2xl font-black tracking-[0.18em]"><Heart className="fill-[#F7D989] text-[#F7D989]" size={25} />HEARTH</div>
           <h1 className="mt-8 font-display text-4xl font-black leading-tight">{copy.title}</h1>
           <p className="mt-4 text-base leading-7 text-[#E8E3F7]">{copy.body}</p>
-          <div className="mt-10 flex items-start gap-3 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm leading-6 text-[#E8E3F7]"><ShieldCheck className="mt-0.5 shrink-0 text-[#F7D989]" size={19} />{language === "th" ? "บัญชีและ session จัดการโดย Netlify Identity — ไม่เชื่อมต่อหรือพาไป Manus" : language === "zh" ? "账户与会话由 Netlify Identity 管理，不会跳转到 Manus。" : "Accounts and sessions are managed by Netlify Identity. Hearth does not redirect you to Manus."}</div>
+          <div className="mt-10 flex items-start gap-3 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm leading-6 text-[#E8E3F7]"><ShieldCheck className="mt-0.5 shrink-0 text-[#F7D989]" size={19} />{language === "th" ? "บัญชีและ session จัดการโดย Netlify Identity ภายในประสบการณ์ของ Hearth" : language === "zh" ? "账户与会话由 Netlify Identity 在 Hearth 体验中管理。" : "Accounts and sessions are managed by Netlify Identity within the Hearth experience."}</div>
         </div>
       </section>
       <section className="p-8 sm:p-12">
