@@ -1,79 +1,37 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { startLogin } from "@/const";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { startLogin } from "@/const";
 import { useI18n } from "@/contexts/LanguageContext";
-import { ArrowDownRight, BadgeCheck, CircleDotDashed, Diamond, HeartHandshake, ShieldAlert, ShieldCheck, Sparkles, Triangle } from "lucide-react";
-import { useLocation } from "wouter";
+import { ArrowRight, CheckCircle2, HeartHandshake, LockKeyhole, MessageCircleHeart, ShieldCheck, Sparkles, UsersRound } from "lucide-react";
+import { Link, useLocation } from "wouter";
+
+const copy = {
+  th: { eyebrow: "SAFE MATCH · THAILAND", title: "ความสัมพันธ์ที่ดี\nเริ่มจากความชัดเจน.", intro: "SafeMatch ออกแบบสำหรับผู้ใหญ่ที่ให้ค่ากับบทสนทนาที่มีความหมาย ความสบายใจ และการทำความรู้จักกันอย่างเคารพ", primary: "สร้างโปรไฟล์ของฉัน", secondary: "ดูตัวอย่างโปรไฟล์", note: "สำหรับผู้มีอายุ 18 ปีขึ้นไป · เครื่องมือความปลอดภัยไม่ใช่การรับประกันพฤติกรรมของบุคคลใด", panelTitle: "THE INTENT LENS", panelBody: "ก่อนเริ่ม แค่ให้สิ่งสำคัญของคุณนำบทสนทนา", lens: [["บทบาทชัดเจน", "เลือก Chooser หรือ Chosen ให้ตรงกับจังหวะที่คุณสบายใจ"], ["ความตั้งใจตรงกัน", "สื่อสารเป้าหมายของความสัมพันธ์ตั้งแต่จุดเริ่มต้น"], ["พื้นที่ที่ปลอดภัยกว่า", "รายงาน บล็อก และวางแผนการนัดได้จากจุดเดียว"]], sectionEyebrow: "BUILT FOR THOUGHTFUL CONNECTIONS", sectionTitle: "ออกแบบให้ความสัมพันธ์\nมีพื้นที่เติบโต", pillars: [["เริ่มจากความเข้าใจ", "คำถามและข้อมูลโปรไฟล์ที่ช่วยให้เลือกคนที่คุยกันรู้เรื่อง"], ["รักษาขอบเขตของคุณ", "เครื่องมือความปลอดภัยอยู่ใกล้มือเสมอ โดยไม่ทำให้บรรยากาศตึงเครียด"], ["คุยกันในจังหวะที่ใช่", "แชต คะแนน และการจัดการคู่ที่แมตช์อย่างให้เกียรติทั้งสองฝ่าย"]] },
+  en: { eyebrow: "SAFE MATCH · THAILAND", title: "A GOOD RELATIONSHIP\nSTARTS WITH CLARITY.", intro: "SafeMatch is designed for adults who value meaningful conversation, comfort, and meeting each other with respect.", primary: "Create my profile", secondary: "Explore demo profiles", note: "For adults 18+ · Safety tools do not guarantee any person's behaviour.", panelTitle: "THE INTENT LENS", panelBody: "Let what matters to you guide the first conversation.", lens: [["Clear roles", "Choose Chooser or Chosen at a pace that feels comfortable."], ["Aligned intention", "Share what you are looking for from the very beginning."], ["A safer space", "Report, block, and plan a date from one considered space."]], sectionEyebrow: "BUILT FOR THOUGHTFUL CONNECTIONS", sectionTitle: "MAKE ROOM FOR A\nRELATIONSHIP TO GROW", pillars: [["Begin with understanding", "Profile prompts that help you choose someone you can genuinely talk with."], ["Keep your boundaries", "Safety tools stay close at hand without making the experience feel clinical."], ["Take your time", "Chat, feedback, and match management designed to respect both people."]] },
+  zh: { eyebrow: "SAFE MATCH · THAILAND", title: "好的关系，\n从清晰开始。", intro: "SafeMatch 为重视有意义的对话、舒适感和彼此尊重的成年人而设计。", primary: "创建我的资料", secondary: "浏览示例资料", note: "仅限 18 岁以上成年人 · 安全工具不能保证任何人的行为。", panelTitle: "THE INTENT LENS", panelBody: "让真正重要的事引导第一段对话。", lens: [["角色清晰", "以你觉得舒适的节奏选择选择者或被选择者。"], ["意图一致", "从一开始就表达你在寻找的关系。"], ["更安心的空间", "在一个清晰的空间内举报、屏蔽和规划约会。"]], sectionEyebrow: "BUILT FOR THOUGHTFUL CONNECTIONS", sectionTitle: "让关系拥有\n成长的空间", pillars: [["从理解开始", "通过资料提示，找到真正聊得来的人。"], ["守住你的边界", "安全工具随时可用，但不会让体验变得生硬。"], ["按照自己的节奏", "聊天、反馈和配对管理都尊重双方。"]] },
+} as const;
 
 export default function Home() {
-  const { t } = useI18n();
   const { isAuthenticated } = useAuth();
+  const { language } = useI18n();
+  const t = copy[language];
   const [, setLocation] = useLocation();
   const begin = () => isAuthenticated ? setLocation("/onboarding") : startLogin();
+  const icons = [UsersRound, MessageCircleHeart, ShieldCheck];
+  const pillarIcons = [HeartHandshake, LockKeyhole, MessageCircleHeart];
 
-  return (
-    <AppShell>
-      <section className="container relative pb-16 pt-10 sm:pb-24 sm:pt-16">
-        <div className="absolute right-2 top-5 hidden rotate-12 text-[#795FE7] sm:block"><Diamond className="size-12 fill-current" /></div>
-        <div className="absolute left-[43%] top-2 hidden text-black lg:block"><CircleDotDashed className="size-10" /></div>
-        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative z-10">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-black/10 bg-[#F9DD70] px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] shadow-lg">
-              <ShieldCheck className="size-4" /> Thailand · 3 Languages · Safety first
-            </div>
-            <p className="mb-4 max-w-xl text-base font-bold text-black/70">{t("tagline")}</p>
-            <h1 className="whitespace-pre-line font-display text-[clamp(3.3rem,9vw,7.8rem)] font-black uppercase leading-[0.82] tracking-[-0.075em]">{t("heroTitle")}</h1>
-            <p className="mt-7 max-w-xl text-base leading-7 text-black/75 sm:text-lg">{t("heroBody")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button onClick={begin} className="h-12 rounded-full border border-[#795FE7]/30 bg-[#795FE7] px-6 font-display font-black uppercase tracking-wide text-white shadow-lg hover:bg-[#6045D2]">
-                {t("start")} <ArrowDownRight className="ml-1 size-5" />
-              </Button>
-              <Button variant="outline" onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })} className="h-12 rounded-full border border-black/10 bg-white px-6 font-bold shadow-lg hover:bg-[#D6F7E8]">{t("explore")}</Button>
-            </div>
-            <p className="mt-4 max-w-md text-xs leading-5 text-black/55">สำหรับผู้มีอายุ 18 ปีขึ้นไปเท่านั้น การใช้บริการไม่ใช่การรับประกันความปลอดภัยของบุคคลใด</p>
+  return <AppShell>
+    <section className="container pb-16 pt-8 sm:pb-24 sm:pt-14">
+      <div className="overflow-hidden rounded-[36px] border border-[#17365D]/10 bg-[#142A49] shadow-[0_24px_60px_rgba(20,42,73,.2)]">
+        <div className="grid lg:grid-cols-[1.1fr_.9fr]">
+          <div className="relative p-7 sm:p-11 lg:p-14"><div className="absolute -left-16 -top-20 size-64 rounded-full bg-[#725792]/35 blur-3xl" /><div className="absolute bottom-0 right-0 size-52 rounded-full bg-[#F7D989]/15 blur-3xl" />
+            <div className="relative"><p className="inline-flex items-center gap-2 rounded-full border border-[#F7D989]/40 bg-white/8 px-3 py-1.5 text-xs font-semibold tracking-[.14em] text-[#F7D989]"><Sparkles className="size-3.5" />{t.eyebrow}</p><h1 className="mt-7 whitespace-pre-line font-display text-[clamp(3.3rem,7.4vw,7rem)] font-bold leading-[.88] tracking-[-.065em] text-white">{t.title}</h1><p className="mt-7 max-w-2xl text-base leading-8 text-[#DDE5F2] sm:text-lg">{t.intro}</p><div className="mt-9 flex flex-wrap gap-3"><Button onClick={begin} className="h-12 rounded-full bg-[#F7D989] px-6 text-base font-semibold text-[#142A49] shadow-none hover:bg-[#FFF1C9]">{t.primary}<ArrowRight className="ml-2 size-[18px]" /></Button><Link href="/demo" className="inline-flex h-12 items-center rounded-full border border-white/25 px-6 text-base font-semibold text-white transition hover:bg-white/10">{t.secondary}</Link></div><p className="mt-6 max-w-xl text-xs leading-5 text-[#CBD5E7]">{t.note}</p></div>
           </div>
-
-          <div className="relative mx-auto w-full max-w-[500px] py-5">
-            <div className="absolute -left-3 top-4 size-16 rounded-full border-2 border-black bg-[#D6F7E8]" />
-            <Triangle className="absolute -right-1 top-0 size-20 fill-[#F9DD70] text-black" />
-            <div className="relative overflow-hidden rounded-[36px] border border-black/10 bg-[#D9D0FF] p-4 shadow-xl">
-              <div className="absolute inset-0 opacity-70 pattern-dots" />
-              <div className="relative rounded-[27px] border border-black/10 bg-[#FFFDF7] p-5 sm:p-7">
-                <div className="flex items-center justify-between"><span className="rounded-full bg-black px-3 py-1 text-xs font-black uppercase tracking-wider text-white">Your space</span><Sparkles className="size-7 fill-[#F9DD70] text-black" /></div>
-                <div className="mt-7 grid grid-cols-[1fr_auto] gap-4">
-                  <div>
-                    <p className="font-display text-4xl font-black leading-none">CHOOSER<br /><span className="text-[#795FE7]">OR</span> CHOSEN?</p>
-                    <p className="mt-3 text-sm leading-5 text-black/70">ตั้งบทบาทของคุณให้ชัด เพื่อให้เราเริ่มแนะนำคนที่มีบริบทเหมาะสม</p>
-                  </div>
-                  <div className="relative mt-3 size-20 rounded-[24px] border border-black/10 bg-[#FFE0E7] shadow-lg"><HeartHandshake className="absolute left-1/2 top-1/2 size-11 -translate-x-1/2 -translate-y-1/2" /></div>
-                </div>
-                <div className="mt-7 grid grid-cols-3 gap-2">
-                  <span className="rounded-xl border border-black/10 bg-[#D6F7E8] p-2 text-center text-[10px] font-black uppercase">Role-led</span>
-                  <span className="rounded-xl border border-black/10 bg-[#F9DD70] p-2 text-center text-[10px] font-black uppercase">Consent</span>
-                  <span className="rounded-xl border border-black/10 bg-[#D9D0FF] p-2 text-center text-[10px] font-black uppercase">Report</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <aside className="relative border-t border-white/10 bg-[linear-gradient(155deg,#263C62,#382C56)] p-7 sm:p-11 lg:border-l lg:border-t-0 lg:p-14"><div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_10%,rgba(247,217,137,.22),transparent_13rem)]" /><div className="relative"><p className="text-xs font-bold tracking-[.2em] text-[#F7D989]">{t.panelTitle}</p><p className="mt-5 max-w-sm text-xl leading-8 text-white">{t.panelBody}</p><div className="mt-10 space-y-6">{t.lens.map(([title, body], index) => { const Icon = icons[index]; return <div key={title} className="flex gap-4"><span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#F7D989]"><Icon className="size-5" /></span><div><h2 className="text-base font-semibold text-white">{title}</h2><p className="mt-1 text-sm leading-6 text-[#D8E0EE]">{body}</p></div></div>; })}</div></div></aside>
         </div>
-      </section>
-
-      <section id="how-it-works" className="border-y border-[#251b3b] bg-[#251b3b] py-5 text-white"><div className="container flex items-center justify-center gap-4 overflow-hidden whitespace-nowrap font-display text-2xl font-black uppercase tracking-tight sm:text-3xl"><span>Consent</span><span className="text-[#F9DD70]">✦</span><span>Clarity</span><span className="text-[#D6F7E8]">✦</span><span>Connection</span><span className="text-[#D9D0FF]">✦</span><span>Care</span></div></section>
-
-      <section className="container py-16 sm:py-24">
-        <div className="mb-9 flex items-end justify-between gap-6"><div><p className="font-display text-sm font-black uppercase tracking-[0.16em] text-[#6045D2]">THE TRUST TOOLKIT</p><h2 className="mt-2 font-display text-4xl font-black uppercase leading-none sm:text-5xl">{t("safeByDesign")}</h2></div><Diamond className="hidden size-10 fill-[#F9DD70] sm:block" /></div>
-        <div className="grid gap-5 md:grid-cols-3">
-          <FeatureCard tone="mint" icon={<HeartHandshake className="size-8" />} index="01" title={t("roles")} text={t("rolesText")} />
-          <FeatureCard tone="yellow" icon={<BadgeCheck className="size-8" />} index="02" title={t("conversations")} text={t("conversationsText")} />
-          <FeatureCard tone="lavender" icon={<ShieldAlert className="size-8" />} index="03" title={t("aiGuard")} text={t("aiGuardText")} />
-        </div>
-      </section>
-    </AppShell>
-  );
-}
-
-function FeatureCard({ tone, icon, index, title, text }: { tone: "mint" | "yellow" | "lavender"; icon: React.ReactNode; index: string; title: string; text: string }) {
-  const colors = { mint: "bg-[#D6F7E8]", yellow: "bg-[#F9DD70]", lavender: "bg-[#D9D0FF]" };
-  return <article className={`${colors[tone]} relative min-h-[255px] overflow-hidden rounded-[28px] border border-black/10 p-6 shadow-xl`}><span className="absolute right-4 top-3 font-display text-6xl font-black leading-none text-black/10">{index}</span><div className="relative flex size-14 items-center justify-center rounded-2xl border border-black/10 bg-white shadow-lg">{icon}</div><h3 className="relative mt-8 font-display text-2xl font-black uppercase leading-none">{title}</h3><p className="relative mt-3 max-w-xs text-sm leading-6 text-black/75">{text}</p></article>;
+      </div>
+      <div className="mt-16 sm:mt-24"><p className="text-xs font-bold tracking-[.18em] text-[#896A2B]">{t.sectionEyebrow}</p><h2 className="mt-4 whitespace-pre-line font-display text-[clamp(2.5rem,5vw,4.8rem)] font-bold leading-[.92] tracking-[-.055em] text-[#142A49]">{t.sectionTitle}</h2><div className="mt-10 grid gap-5 md:grid-cols-3">{t.pillars.map(([title, body], index) => { const Icon = pillarIcons[index]; return <article key={title} className="rounded-[28px] border border-[#17365D]/10 bg-white/85 p-6 shadow-[0_14px_34px_rgba(22,42,73,.08)] sm:p-7"><span className="flex size-12 items-center justify-center rounded-2xl bg-[#EEF0F6] text-[#17365D]"><Icon className="size-6" /></span><h3 className="mt-7 font-display text-2xl font-bold tracking-[-.04em] text-[#142A49]">{title}</h3><p className="mt-3 text-base leading-7 text-[#5B6A80]">{body}</p><div className="mt-6 h-px w-12 bg-[#D4B665]" /></article>; })}</div></div>
+    </section>
+  </AppShell>;
 }
