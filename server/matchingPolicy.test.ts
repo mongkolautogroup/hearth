@@ -17,7 +17,7 @@ describe("matching policy", () => {
     expect(canAccessMatch(match, 10)).toBe(false);
   });
 
-  it("ranks verified complementary-role profiles by shared interests and languages", () => {
+  it("ranks eligible complementary-role profiles by shared interests and languages in trial mode", () => {
     const viewer = { memberRole: "chooser" as const, interests: ["coffee", "art"], languages: ["th", "en"] };
     const ranked = rankRoleBasedSuggestions(viewer, [
       { userId: 1, memberRole: "chosen" as const, interests: ["music"], languages: ["th"], identityStatus: "verified" as const, updatedAt: new Date("2026-01-02") },
@@ -26,6 +26,6 @@ describe("matching policy", () => {
       { userId: 4, memberRole: "chosen" as const, interests: ["coffee", "art"], languages: ["th", "en"], identityStatus: "pending" as const, updatedAt: new Date("2026-01-04") },
     ], 99, 8);
 
-    expect(ranked.map(item => item.userId)).toEqual([2, 1]);
+    expect(ranked.map(item => item.userId)).toEqual([4, 2, 1]);
   });
 });

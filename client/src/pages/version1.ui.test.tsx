@@ -32,9 +32,9 @@ import Onboarding from "./Onboarding";
 import SafetyV1 from "./SafetyV1";
 
 const labels = {
-  th: { name: "ชื่อที่แสดง", age: "อายุ", gender: "เพศ", city: "เมือง", save: "เริ่มค้นหาคู่อย่างปลอดภัย", heading: "ตั้งใจให้ชัด", trusted: "แผนติดต่อคนที่ไว้ใจ", time: "วันและเวลา", venue: "พื้นที่นัดพบ (ไม่ต้องใส่ที่อยู่ละเอียด)", contact: "ชื่อ contact ที่ไว้ใจ", phone: "เบอร์โทร contact", savePlan: "บันทึก date plan", checkIn: "เช็กอิน", complete: "สิ้นสุดแผน" },
-  en: { name: "Display name", age: "Age", gender: "Gender", city: "City", save: "START DISCOVERING SAFELY", heading: "SET YOUR INTENT.", trusted: "TRUSTED CONTACT PLAN", time: "DATE AND TIME", venue: "MEETING AREA (NO PRECISE ADDRESS)", contact: "TRUSTED CONTACT NAME", phone: "TRUSTED CONTACT PHONE", savePlan: "SAVE DATE PLAN", checkIn: "CHECK IN", complete: "COMPLETE" },
-  zh: { name: "显示名称", age: "年龄", gender: "性别", city: "城市", save: "安全开始发现", heading: "明确意图。", trusted: "可信联系人计划", time: "日期和时间", venue: "见面区域（无需精确地址）", contact: "可信联系人姓名", phone: "可信联系人电话", savePlan: "保存约会计划", checkIn: "报到", complete: "完成" },
+  th: { name: "ชื่อที่แสดง", age: "อายุ", gender: "เพศ", city: "เมือง", save: "บันทึกและเริ่มค้นหา", heading: "เริ่มด้วยสิ่งที่", trusted: "DATE PLAN", time: "วันและเวลา", venue: "พื้นที่นัดพบ", contact: "ชื่อผู้ติดต่อ", phone: "เบอร์โทร", savePlan: "บันทึกแผน", checkIn: "เช็กอิน", complete: "สิ้นสุดแผน" },
+  en: { name: "DISPLAY NAME", age: "AGE", gender: "GENDER", city: "CITY", save: "SAVE & DISCOVER", heading: "START WITH", trusted: "DATE PLAN", time: "DATE AND TIME", venue: "MEETING AREA", contact: "TRUSTED CONTACT", phone: "CONTACT PHONE", savePlan: "SAVE PLAN", checkIn: "CHECK IN", complete: "COMPLETE" },
+  zh: { name: "显示名称", age: "年龄", gender: "性别", city: "城市", save: "保存并开始发现", heading: "从适合你的", trusted: "约会计划", time: "日期和时间", venue: "见面区域", contact: "可信联系人", phone: "联系电话", savePlan: "保存计划", checkIn: "报到", complete: "完成" },
 } as const;
 
 beforeEach(() => {

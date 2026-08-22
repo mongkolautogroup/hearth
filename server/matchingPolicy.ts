@@ -45,7 +45,7 @@ export function rankRoleBasedSuggestions<T extends RecommendationProfile>(
   if (!viewer.memberRole) return [] as T[];
   const requiredRole = targetRoleFor(viewer.memberRole);
   return candidates
-    .filter(candidate => candidate.userId !== viewerUserId && candidate.memberRole === requiredRole && candidate.identityStatus === "verified")
+    .filter(candidate => candidate.userId !== viewerUserId && candidate.memberRole === requiredRole && candidate.identityStatus !== "limited")
     .map(candidate => ({
       candidate,
       score: 100 + overlapCount(viewer.interests, candidate.interests) * 12 + overlapCount(viewer.languages, candidate.languages) * 4,

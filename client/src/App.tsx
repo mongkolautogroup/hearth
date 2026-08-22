@@ -6,7 +6,6 @@ import Home from "@/pages/Home";
 import Matches from "@/pages/Matches";
 import NotFound from "@/pages/NotFound";
 import Profile from "@/pages/ProfileLocalized";
-import Safety from "@/pages/Safety";
 import SafetyV1 from "@/pages/SafetyV1";
 import Onboarding from "@/pages/Onboarding";
 import AdminSafety from "@/pages/AdminSafety";
@@ -25,7 +24,7 @@ function Router() {
       <Route path="/matches" component={Matches} />
       <Route path="/chat/:id" component={Chat} />
       <Route path="/safety" component={SafetyV1} />
-      <Route path="/safety-guide" component={Safety} />
+      <Route path="/safety-guide" component={SafetyV1} />
       <Route path="/admin/safety" component={AdminSafety} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
