@@ -77,3 +77,5 @@
 - [x] เปลี่ยน deployment target ของ Hearth เป็นโดเมน Manus และตรวจความเข้ากันได้ของ backend/OAuth ใน runtime เดียวกัน
 - [x] ยืนยัน preview URL ของ Manus เป็นเป้าหมาย deployment ปัจจุบันของ Hearth และเตรียมการตั้งชื่อโดเมนจากหน้าโครงการหลัง checkpoint
 - [x] เตรียม checkpoint ของ Hearth สำหรับการกด Publish และตั้งชื่อโดเมนผ่านหน้า Manus
+- [x] ยืนยันชื่อเว็บไซต์ Hearth ใน project runtime และ Netlify deployment package ก่อนเผยแพร่ภายนอก
+- [x] ตรวจ Netlify build และ environment handoff รอบสุดท้ายสำหรับ Hearth
