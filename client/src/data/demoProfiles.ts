@@ -11,13 +11,6 @@ export type DemoProfile = {
   portrait: "coffee" | "city" | "atelier" | "courier";
 };
 
-export const demoPortraits = {
-  coffee: "/manus-storage/source-05-coffee_ef5a04a2.webp",
-  city: "/manus-storage/source-06-city_ff236e27.webp",
-  atelier: "/manus-storage/source-01_d613d9d5.jpg",
-  courier: "/manus-storage/source-08-courier_c5295035.png",
-} as const;
-
 // ทุกเรคคอร์ดคือ persona สมมติสำหรับการสาธิตผลิตภัณฑ์ ไม่ใช่สมาชิกจริง
 export const demoProfiles: DemoProfile[] = [
   { id: 1, name: "พิมพ์ลภัส", age: 38, city: "Bangkok", role: "Chooser", intent: "Long-term", occupation: "Creative director", about: "ชอบบทสนทนาที่มีน้ำหนักและเช้าวันอาทิตย์ที่ไม่เร่งรีบ", interests: ["Design", "Coffee", "Museum"], portrait: "coffee" },
