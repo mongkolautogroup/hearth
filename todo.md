@@ -82,3 +82,8 @@
 - [x] ตรวจ OAuth callback flow ของ Hearth สำหรับ Netlify และยืนยันว่า callback ใช้ `window.location.origin`
 - [x] ระบุโดเมน Netlify จริงและส่งมอบรายการ OAuth callback URL ที่ต้องลงทะเบียน
 - [x] สร้าง Netlify site ชื่อ hearth-thailand ตามการยืนยันของผู้ใช้ และบันทึกโดเมนที่ได้รับโดยไม่เปิดเผย credential
+- [ ] ตรวจรายการ environment variables ที่จำเป็นต่อ Netlify runtime ของ Hearth และยืนยันขอบเขตข้อมูลที่ปลอดภัย
+- [ ] ตั้งค่า environment variables ของ Teable และ OAuth ใน Netlify site hearth-thailand โดยไม่เปิดเผย secret
+- [ ] ตรวจ deployment package และ OAuth callback readiness ก่อนให้ผู้ใช้เริ่ม deploy บน Netlify
+- [ ] ตรวจ repository mongkolautogroup/hearth และ push โค้ด Hearth เวอร์ชันล่าสุดขึ้น branch หลักตามการยืนยันของผู้ใช้
+- [ ] ยืนยัน GitHub repository มี source และส่งมอบขั้นตอนเชื่อม Netlify เพื่อเริ่ม deploy
