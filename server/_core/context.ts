@@ -1,6 +1,7 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
+import { getUser as getNetlifyIdentityUser } from "@netlify/identity";
 import type { User } from "../../drizzle/schema";
-import { sdk } from "./sdk";
+import * as db from "../db";
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
@@ -14,7 +15,17 @@ export async function createContext(
   let user: User | null = null;
 
   try {
-    user = await sdk.authenticateRequest(opts.req);
+    const identityUser = await getNetlifyIdentityUser();
+    if (identityUser?.id) {
+      await db.upsertUser({
+        openId: identityUser.id,
+        name: identityUser.name ?? null,
+        email: identityUser.email ?? null,
+        loginMethod: identityUser.provider ?? "email",
+        lastSignedIn: new Date(),
+      });
+      user = (await db.getUserByOpenId(identityUser.id)) ?? null;
+    }
   } catch (error) {
     // Authentication is optional for public procedures.
     user = null;

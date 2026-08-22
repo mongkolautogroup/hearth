@@ -10,6 +10,7 @@ import SafetyV1 from "@/pages/SafetyV1";
 import Onboarding from "@/pages/Onboarding";
 import AdminSafety from "@/pages/AdminSafety";
 import DemoDirectory from "@/pages/DemoDirectory";
+import Auth from "@/pages/Auth";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { LanguageProvider } from "./contexts/LanguageContext";
@@ -19,6 +20,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/auth" component={Auth} />
       <Route path="/demo" component={DemoDirectory} />
       <Route path="/profile" component={Profile} />
       <Route path="/onboarding" component={Onboarding} />

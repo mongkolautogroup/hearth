@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { handler } from "../netlify/functions/api";
+import apiHandler, { config } from "../netlify/functions/api";
 
 describe("Netlify deployment configuration", () => {
-  it("exports the Hearth API as a serverless handler", () => {
-    expect(typeof handler).toBe("function");
+  it("exports the Hearth API as a modern Netlify Function", () => {
+    expect(typeof apiHandler).toBe("function");
+    expect(config.path).toBe("/api/*");
   });
 
   it("keeps API requests on the serverless function and browser routes on the SPA", () => {

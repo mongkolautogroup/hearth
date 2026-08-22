@@ -1,7 +1,12 @@
-import { Handler } from "@netlify/functions";
+import { withLambda, type LambdaHandler } from "@netlify/aws-lambda-compat";
+import type { Config } from "@netlify/functions";
 import serverless from "serverless-http";
 import { createHearthApiApp } from "../../server/_core/app";
 
-const app = createHearthApiApp();
+const expressHandler = serverless(createHearthApiApp());
 
-export const handler: Handler = serverless(app) as Handler;
+export default withLambda(expressHandler as unknown as LambdaHandler);
+
+export const config: Config = {
+  path: "/api/*",
+};
