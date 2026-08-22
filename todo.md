@@ -61,3 +61,19 @@
 - [x] ทำ visual QA ของ Demo Directory หลังเพิ่มตัวกรองให้ครบไทย อังกฤษ จีน บน desktop/mobile
 - [x] เพิ่ม UI/i18n tests สำหรับ label และการทำงานของตัวกรองใหม่ในภาษาไทยและจีน
 - [x] ทำ visual QA ของ Demo Directory หลังเพิ่มตัวกรองให้ครบทั้ง 6 กรณี: ไทย อังกฤษ จีน บน desktop และ mobile
+- [x] ตรวจ API/สิทธิ์ของ Teable และกำหนด schema mapping ที่ไม่เปิดเผย token ฝั่ง client
+- [x] สร้างชั้นเชื่อม Teable ฝั่ง server พร้อม health check และ tests โดยเก็บค่าเชื่อมต่อเป็น project secrets
+- [x] เตรียม Netlify build configuration, serverless routing และรายการ environment variables สำหรับ SafeMatch
+- [x] แยก Express API app ออกจาก server listener เพื่อให้รันผ่าน Netlify Function ได้โดยไม่พ่วง Vite หรือ static server
+- [x] ทดสอบ build/integration และขอข้อมูล site target พร้อมยืนยันก่อนเผยแพร่สู่ Netlify
+- [x] ตรวจค่า Netlify build/publish และรายการ environment variables สำหรับ repository GitHub ที่เชื่อมแล้ว
+- [x] ยกเลิกการยืนยัน Netlify site target จริง: ผู้ใช้เปลี่ยน deployment target เป็นโดเมน Manus ก่อนมี Netlify site/domain จริง
+- [x] ยกเลิกการยืนยันก่อนเผยแพร่จริงบน Netlify: ผู้ใช้เปลี่ยน deployment target เป็นโดเมน Manus ก่อนตั้งค่า env/OAuth บน Netlify
+- [x] ตรวจค่า Teable secret ที่ผู้ใช้ให้และยืนยันว่าเก็บไว้เฉพาะ project environment สำหรับ Hearth
+- [x] เตรียม deployment handoff สำหรับ Netlify site hearth-thailand โดยไม่ใส่ PAT ใน source control
+- [x] สร้างตาราง Teable ใหม่สำหรับข้อมูล Hearth และบันทึกเฉพาะ identifier ที่ไม่ใช่ secret ในเอกสารการเชื่อมต่อ
+- [x] เปลี่ยนชื่อแอป ชื่อหน้า และคำอธิบายที่ผู้ใช้เห็นจาก SafeMatch เป็น Hearth ให้ครบไทย อังกฤษ และจีน
+- [x] บันทึก table ID ของ Hearth Profiles ที่สร้างแล้วในเอกสาร integration โดยไม่เปิดเผย secret และระบุขอบเขตการใช้งาน
+- [x] เปลี่ยน deployment target ของ Hearth เป็นโดเมน Manus และตรวจความเข้ากันได้ของ backend/OAuth ใน runtime เดียวกัน
+- [x] ยืนยัน preview URL ของ Manus เป็นเป้าหมาย deployment ปัจจุบันของ Hearth และเตรียมการตั้งชื่อโดเมนจากหน้าโครงการหลัง checkpoint
+- [x] เตรียม checkpoint ของ Hearth สำหรับการกด Publish และตั้งชื่อโดเมนผ่านหน้า Manus

@@ -49,7 +49,7 @@ const trpcClient = trpc.createClient({
         // The regular OAuth cookie flow keeps working and takes priority server-side.
         const headers: Record<string, string> = {};
         try {
-          const language = localStorage.getItem("safematch-language");
+          const language = localStorage.getItem("hearth-language");
           headers["x-safematch-language"] = language === "en" || language === "zh" ? language : "th";
         } catch {
           headers["x-safematch-language"] = "th";

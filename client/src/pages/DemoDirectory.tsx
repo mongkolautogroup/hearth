@@ -6,7 +6,7 @@ import { useI18n } from "@/contexts/LanguageContext";
 
 const copy = {
   th: {
-    eyebrow: "SAFE MATCH · DEMO DIRECTORY",
+    eyebrow: "HEARTH · DEMO DIRECTORY",
     title: "เริ่มจากบทสนทนาที่\nมีความหมาย.",
     intro: "พื้นที่สาธิตเพื่อให้เห็นประสบการณ์การค้นหาคู่สำหรับคนที่มองหาความชัดเจน ความสบายใจ และความสัมพันธ์ที่เติบโตได้จริง",
     noticeTitle: "50 โปรไฟล์ตัวอย่างสำหรับการสาธิต",
@@ -40,7 +40,7 @@ const copy = {
     noResultsHelp: "ลองล้างตัวกรอง หรือเลือกความตั้งใจรูปแบบอื่น",
   },
   en: {
-    eyebrow: "SAFE MATCH · DEMO DIRECTORY",
+    eyebrow: "HEARTH · DEMO DIRECTORY",
     title: "START WITH A\nMEANINGFUL CONVERSATION.",
     intro: "A product showcase for people looking for clarity, comfort, and a relationship with room to grow.",
     noticeTitle: "50 sample profiles for this demonstration",
@@ -74,7 +74,7 @@ const copy = {
     noResultsHelp: "Try clearing a filter or choosing another relationship intention.",
   },
   zh: {
-    eyebrow: "SAFE MATCH · 演示资料库",
+    eyebrow: "HEARTH · 演示资料库",
     title: "从一段有意义的\n对话开始。",
     intro: "为重视清晰、舒适和共同成长的人呈现的产品演示空间。",
     noticeTitle: "50 份演示用示例资料",

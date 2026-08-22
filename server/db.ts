@@ -18,6 +18,7 @@ import { ENV } from "./_core/env";
 import { canAccessMatch, rankRoleBasedSuggestions } from "./matchingPolicy";
 import type { SafetyAssessment } from "./safety";
 import type { KycOutcome } from "./kyc/types";
+import { syncHearthProfileToTeable } from "./integrations/teable";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -88,7 +89,9 @@ export async function updateProfile(userId: number, data: Omit<Partial<InsertPro
   const db = await requireDb();
   await ensureProfile(userId);
   await db.update(profiles).set(data).where(eq(profiles.userId, userId));
-  return getProfileByUserId(userId);
+  const profile = await getProfileByUserId(userId);
+  if (profile?.onboardingCompletedAt) await syncHearthProfileToTeable(profile);
+  return profile;
 }
 
 export async function getOnboardingState(userId: number) {
@@ -105,7 +108,9 @@ export async function completeOnboarding(userId: number, input: Pick<InsertProfi
     onboardingCompletedAt: now,
     safetyConsentAt: input.consentSafetyScan ? now : null,
   }).where(eq(profiles.userId, userId));
-  return getOnboardingState(userId);
+  const state = await getOnboardingState(userId);
+  await syncHearthProfileToTeable(state.profile);
+  return state;
 }
 
 export async function hasCompletedOnboarding(userId: number) {
