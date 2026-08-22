@@ -5,6 +5,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { matchingRouter } from "./routers/matching";
 import { profileRouter } from "./routers/profile";
 import { safetyRouter } from "./routers/safety";
+import { adminRouter } from "./routers/admin";
 
 export const appRouter = router({
   system: systemRouter,
@@ -19,6 +20,7 @@ export const appRouter = router({
   profile: profileRouter,
   matching: matchingRouter,
   safety: safetyRouter,
+  admin: adminRouter,
 });
 
 export type AppRouter = typeof appRouter;

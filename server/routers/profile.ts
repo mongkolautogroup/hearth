@@ -18,8 +18,17 @@ const profileInput = z.object({
   consentSafetyScan: z.boolean(),
 });
 
+const onboardingInput = profileInput.extend({
+  relationshipIntent: z.enum(["long_term", "dating", "friendship", "undecided"]),
+  privacyDiscoverable: z.boolean(),
+});
+
 export const profileRouter = router({
   mine: protectedProcedure.query(({ ctx }) => db.ensureProfile(ctx.user.id, ctx.user.name ?? undefined)),
+  onboarding: router({
+    state: protectedProcedure.query(({ ctx }) => db.getOnboardingState(ctx.user.id)),
+    complete: protectedProcedure.input(onboardingInput).mutation(({ ctx, input }) => db.completeOnboarding(ctx.user.id, input)),
+  }),
   update: protectedProcedure.input(profileInput).mutation(({ ctx, input }) => db.updateProfile(ctx.user.id, input)),
   suggestions: protectedProcedure
     .input(z.object({ limit: z.number().int().min(1).max(20).default(8) }))

@@ -4,17 +4,22 @@ import { assessSafetyWithAI } from "../aiSafety";
 import * as db from "../db";
 import { assessSafetyRules } from "../safety";
 import { getServerMessage } from "../i18n";
+import { canUseMemberFeature, isMessageRateLimited, MESSAGE_WINDOW_MS } from "../version1Policy";
 import { protectedProcedure, router } from "../_core/trpc";
 
 export const safetyRouter = router({
   sendMessage: protectedProcedure
     .input(z.object({ matchId: z.number().int().positive(), body: z.string().trim().min(1).max(2000), confirmRisk: z.boolean().default(false) }))
     .mutation(async ({ ctx, input }) => {
+      if (!canUseMemberFeature(await db.hasCompletedOnboarding(ctx.user.id))) throw new TRPCError({ code: "PRECONDITION_FAILED", message: getServerMessage(ctx.req, "onboarding_required") });
       if (!(await db.isMatchParticipant(input.matchId, ctx.user.id))) throw new TRPCError({ code: "FORBIDDEN", message: getServerMessage(ctx.req, "match_forbidden") });
       if (await db.isMatchBlocked(input.matchId, ctx.user.id)) {
         throw new TRPCError({ code: "FORBIDDEN", message: getServerMessage(ctx.req, "match_blocked") });
       }
       const profile = await db.getProfileByUserId(ctx.user.id);
+      if (isMessageRateLimited(await db.countRecentMessages(ctx.user.id, new Date(Date.now() - MESSAGE_WINDOW_MS)))) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: getServerMessage(ctx.req, "message_rate_limited") });
+      }
       const assessment = profile?.consentSafetyScan ? await assessSafetyWithAI(input.body) : assessSafetyRules(input.body);
       if (assessment.risk === "high" && !input.confirmRisk) {
         return { sent: false as const, needsConfirmation: true as const, assessment };
@@ -40,6 +45,25 @@ export const safetyRouter = router({
       await db.blockUser(ctx.user.id, input.targetUserId);
       return { blocked: true as const };
     }),
+  datePlan: router({
+    list: protectedProcedure.query(({ ctx }) => db.listDatePlans(ctx.user.id)),
+    create: protectedProcedure
+      .input(z.object({
+        matchId: z.number().int().positive().optional(),
+        plannedAt: z.date(),
+        venueArea: z.string().trim().min(2).max(160),
+        trustedContactName: z.string().trim().min(2).max(100),
+        trustedContactPhone: z.string().trim().min(6).max(32),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!canUseMemberFeature(await db.hasCompletedOnboarding(ctx.user.id))) throw new TRPCError({ code: "PRECONDITION_FAILED", message: getServerMessage(ctx.req, "onboarding_required") });
+        if (input.matchId && !(await db.isMatchParticipant(input.matchId, ctx.user.id))) throw new TRPCError({ code: "FORBIDDEN", message: getServerMessage(ctx.req, "match_forbidden") });
+        return db.createDatePlan({ userId: ctx.user.id, ...input });
+      }),
+    updateStatus: protectedProcedure
+      .input(z.object({ id: z.number().int().positive(), status: z.enum(["planned", "checked_in", "complete", "cancelled"]) }))
+      .mutation(({ ctx, input }) => db.updateDatePlanStatus(ctx.user.id, input.id, input.status)),
+  }),
   rating: router({
     summary: protectedProcedure
       .input(z.object({ userId: z.number().int().positive() }))

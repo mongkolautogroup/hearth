@@ -10,7 +10,7 @@ export default function Home() {
   const { t } = useI18n();
   const { isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
-  const begin = () => isAuthenticated ? setLocation("/profile") : startLogin();
+  const begin = () => isAuthenticated ? setLocation("/onboarding") : startLogin();
 
   return (
     <AppShell>

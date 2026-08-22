@@ -32,6 +32,7 @@ export const profiles = mysqlTable(
     age: int("age"),
     gender: varchar("gender", { length: 48 }),
     memberRole: mysqlEnum("memberRole", ["chooser", "chosen"]),
+    relationshipIntent: mysqlEnum("relationshipIntent", ["long_term", "dating", "friendship", "undecided"]),
     bio: varchar("bio", { length: 500 }),
     city: varchar("city", { length: 100 }),
     languages: json("languages").$type<string[]>(),
@@ -41,6 +42,9 @@ export const profiles = mysqlTable(
       .default("unverified")
       .notNull(),
     consentSafetyScan: boolean("consentSafetyScan").default(false).notNull(),
+    privacyDiscoverable: boolean("privacyDiscoverable").default(true).notNull(),
+    onboardingCompletedAt: timestamp("onboardingCompletedAt"),
+    safetyConsentAt: timestamp("safetyConsentAt"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
@@ -112,7 +116,10 @@ export const chatMessages = mysqlTable(
     safetyFlags: json("safetyFlags").$type<string[]>(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [index("messages_match_created_idx").on(table.matchId, table.createdAt)]
+  table => [
+    index("messages_match_created_idx").on(table.matchId, table.createdAt),
+    index("messages_sender_created_idx").on(table.senderUserId, table.createdAt),
+  ]
 );
 
 export const userRatings = mysqlTable(
@@ -143,7 +150,11 @@ export const safetyReports = mysqlTable(
     status: mysqlEnum("status", ["received", "reviewing", "resolved"])
       .default("received")
       .notNull(),
+    priority: mysqlEnum("priority", ["low", "medium", "high", "urgent"]).default("medium").notNull(),
+    reviewerUserId: int("reviewerUserId"),
+    resolutionNote: varchar("resolutionNote", { length: 1000 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
   table => [index("reports_target_status_idx").on(table.targetUserId, table.status)]
 );
@@ -157,6 +168,23 @@ export const blocks = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
   table => [uniqueIndex("blocks_pair_unique").on(table.blockerUserId, table.blockedUserId)]
+);
+
+export const datePlans = mysqlTable(
+  "datePlans",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull(),
+    matchId: int("matchId"),
+    plannedAt: timestamp("plannedAt").notNull(),
+    venueArea: varchar("venueArea", { length: 160 }).notNull(),
+    trustedContactName: varchar("trustedContactName", { length: 100 }).notNull(),
+    trustedContactPhone: varchar("trustedContactPhone", { length: 32 }).notNull(),
+    status: mysqlEnum("status", ["planned", "checked_in", "complete", "cancelled"]).default("planned").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => [index("date_plans_user_status_idx").on(table.userId, table.status)]
 );
 
 export type User = typeof users.$inferSelect;

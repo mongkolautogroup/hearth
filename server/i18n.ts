@@ -13,6 +13,8 @@ const messages = {
   internal_error: { th: "ระบบขัดข้องชั่วคราว โปรดลองอีกครั้ง", en: "Something went wrong. Please try again.", zh: "系统暂时出现问题，请重试。" },
   kyc_provider_unavailable: { th: "ยังไม่ได้ตั้งค่าผู้ให้บริการยืนยันตัวตนนี้", en: "This identity-verification provider is not configured.", zh: "尚未配置此身份验证服务商。" },
   kyc_callback_failed: { th: "ไม่สามารถตรวจสอบความถูกต้องของผลยืนยันตัวตนได้", en: "The identity-verification callback could not be authenticated.", zh: "无法验证身份验证回调的真实性。" },
+  onboarding_required: { th: "กรุณาทำขั้นตอนเริ่มต้นและบันทึกการตั้งค่าความปลอดภัยก่อนใช้งานฟีเจอร์นี้", en: "Complete onboarding and save your safety settings before using this feature.", zh: "请先完成引导流程并保存安全设置，再使用此功能。" },
+  message_rate_limited: { th: "ส่งข้อความเร็วเกินไป โปรดรอสักครู่แล้วลองใหม่", en: "You are sending messages too quickly. Please wait a moment and try again.", zh: "发送消息过快，请稍候再试。" },
 } as const;
 
 export function getRequestLanguage(request: { headers: Record<string, string | string[] | undefined> }): ServerLanguage {

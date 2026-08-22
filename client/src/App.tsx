@@ -7,6 +7,9 @@ import Matches from "@/pages/Matches";
 import NotFound from "@/pages/NotFound";
 import Profile from "@/pages/ProfileLocalized";
 import Safety from "@/pages/Safety";
+import SafetyV1 from "@/pages/SafetyV1";
+import Onboarding from "@/pages/Onboarding";
+import AdminSafety from "@/pages/AdminSafety";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { LanguageProvider } from "./contexts/LanguageContext";
@@ -17,10 +20,13 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/profile" component={Profile} />
+      <Route path="/onboarding" component={Onboarding} />
       <Route path="/discover" component={Discover} />
       <Route path="/matches" component={Matches} />
       <Route path="/chat/:id" component={Chat} />
-      <Route path="/safety" component={Safety} />
+      <Route path="/safety" component={SafetyV1} />
+      <Route path="/safety-guide" component={Safety} />
+      <Route path="/admin/safety" component={AdminSafety} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
