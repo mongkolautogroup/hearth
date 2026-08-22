@@ -79,3 +79,6 @@
 - [x] เตรียม checkpoint ของ Hearth สำหรับการกด Publish และตั้งชื่อโดเมนผ่านหน้า Manus
 - [x] ยืนยันชื่อเว็บไซต์ Hearth ใน project runtime และ Netlify deployment package ก่อนเผยแพร่ภายนอก
 - [x] ตรวจ Netlify build และ environment handoff รอบสุดท้ายสำหรับ Hearth
+- [x] ตรวจ OAuth callback flow ของ Hearth สำหรับ Netlify และยืนยันว่า callback ใช้ `window.location.origin`
+- [x] ระบุโดเมน Netlify จริงและส่งมอบรายการ OAuth callback URL ที่ต้องลงทะเบียน
+- [x] สร้าง Netlify site ชื่อ hearth-thailand ตามการยืนยันของผู้ใช้ และบันทึกโดเมนที่ได้รับโดยไม่เปิดเผย credential
