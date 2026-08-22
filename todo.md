@@ -87,3 +87,5 @@
 - [ ] ตรวจ deployment package และ OAuth callback readiness ก่อนให้ผู้ใช้เริ่ม deploy บน Netlify
 - [x] ตรวจ repository mongkolautogroup/hearth และ push โค้ด Hearth เวอร์ชันล่าสุดขึ้น branch หลักตามการยืนยันของผู้ใช้
 - [x] ยืนยัน GitHub repository มี source และส่งมอบขั้นตอนเชื่อม Netlify เพื่อเริ่ม deploy
+- [ ] แก้ Netlify Function import failure ที่ production พบว่าไม่พบ Express dependency ใน bundled runtime
+- [ ] ตรวจ build, push และ redeploy Hearth หลังแก้ serverless bundle แล้วทดสอบ API production
