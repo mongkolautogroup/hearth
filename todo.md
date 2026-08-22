@@ -56,3 +56,8 @@
 - [x] ปรับ Home และ shared navigation ที่ยังมีรูปแบบ Memphis เดิม ให้เข้ากับ visual system น้ำเงิน ทอง ม่วงพาสเทลสำหรับกลุ่มอายุ 30–45 ปี
 - [x] ทำ visual QA ของ Home หลัง redesign บน desktop/mobile และไทย อังกฤษ จีน ก่อนบันทึก checkpoint
 - [x] ทำ visual QA หน้า Home ให้ครบ desktop และ mobile ในไทย อังกฤษ จีน แล้วบันทึกหลักฐานก่อนปิดงาน
+- [x] เพิ่มตัวกรองค้นหาคู่ใน Demo Directory ตามบทบาท ช่วงอายุ เมือง และเจตนาความสัมพันธ์ พร้อมปุ่มล้างตัวกรอง
+- [x] เพิ่มการทดสอบตัวกรองและตรวจ mobile/หลายภาษาของ Demo Directory หลังปรับ UX
+- [x] ทำ visual QA ของ Demo Directory หลังเพิ่มตัวกรองให้ครบไทย อังกฤษ จีน บน desktop/mobile
+- [x] เพิ่ม UI/i18n tests สำหรับ label และการทำงานของตัวกรองใหม่ในภาษาไทยและจีน
+- [x] ทำ visual QA ของ Demo Directory หลังเพิ่มตัวกรองให้ครบทั้ง 6 กรณี: ไทย อังกฤษ จีน บน desktop และ mobile

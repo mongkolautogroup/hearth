@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/AppShell";
 import { demoPortraits, demoProfiles } from "@/data/demoProfiles";
-import { ArrowRight, BookOpen, BriefcaseBusiness, Check, Filter, Search, ShieldCheck, Sparkles, UsersRound } from "lucide-react";
+import { ArrowRight, BookOpen, BriefcaseBusiness, Check, Filter, RotateCcw, Search, ShieldCheck, Sparkles, UsersRound } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { useI18n } from "@/contexts/LanguageContext";
 
@@ -25,6 +25,16 @@ const copy = {
     imageLabel: "ภาพประกอบเดโม",
     imageNote: "ภาพประกอบอาจใช้ซ้ำ",
     role: "บทบาท",
+    age: "ช่วงอายุ",
+    city: "เมือง",
+    intention: "เจตนาความสัมพันธ์",
+    allCities: "ทุกเมือง",
+    allAges: "ทุกช่วงอายุ",
+    allIntentions: "ทุกเจตนา",
+    age30: "30–34 ปี",
+    age35: "35–39 ปี",
+    age40: "40–45 ปี",
+    clearFilters: "ล้างตัวกรอง",
     explore: "ดูโปรไฟล์ตัวอย่าง",
     noResults: "ยังไม่พบโปรไฟล์จากตัวกรองนี้",
     noResultsHelp: "ลองล้างตัวกรอง หรือเลือกความตั้งใจรูปแบบอื่น",
@@ -49,6 +59,16 @@ const copy = {
     imageLabel: "Demo image",
     imageNote: "Illustrative image may repeat",
     role: "Role",
+    age: "Age range",
+    city: "City",
+    intention: "Relationship intention",
+    allCities: "All cities",
+    allAges: "All ages",
+    allIntentions: "All intentions",
+    age30: "30–34",
+    age35: "35–39",
+    age40: "40–45",
+    clearFilters: "Clear filters",
     explore: "Explore sample profiles",
     noResults: "No profiles match this filter",
     noResultsHelp: "Try clearing a filter or choosing another relationship intention.",
@@ -73,28 +93,48 @@ const copy = {
     imageLabel: "演示图片",
     imageNote: "示例图片可能重复使用",
     role: "角色",
+    age: "年龄范围",
+    city: "城市",
+    intention: "关系意图",
+    allCities: "所有城市",
+    allAges: "所有年龄",
+    allIntentions: "所有意图",
+    age30: "30–34 岁",
+    age35: "35–39 岁",
+    age40: "40–45 岁",
+    clearFilters: "清除筛选",
     explore: "浏览示例资料",
     noResults: "没有符合当前筛选条件的资料",
     noResultsHelp: "请清除筛选条件或选择其他关系意图。",
   },
 } as const;
 
-type Filter = "all" | "chooser" | "chosen" | "long-term" | "meaningful" | "new";
+type RoleFilter = "all" | "chooser" | "chosen";
+type AgeFilter = "all" | "30-34" | "35-39" | "40-45";
 
 export default function DemoDirectory() {
   const { language } = useI18n();
   const t = copy[language];
-  const [filter, setFilter] = useState<Filter>("all");
+  const [role, setRole] = useState<RoleFilter>("all");
+  const [ageRange, setAgeRange] = useState<AgeFilter>("all");
+  const [city, setCity] = useState("all");
+  const [intention, setIntention] = useState("all");
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(12);
+  const cities = useMemo(() => Array.from(new Set(demoProfiles.map(profile => profile.city))).sort(), []);
   const profiles = useMemo(() => demoProfiles.filter(profile => {
     const haystack = `${profile.name} ${profile.city} ${profile.occupation} ${profile.about} ${profile.interests.join(" ")}`.toLowerCase();
     const matchesQuery = haystack.includes(query.trim().toLowerCase());
-    const matchesFilter = filter === "all" || (filter === "chooser" && profile.role === "Chooser") || (filter === "chosen" && profile.role === "Chosen") || (filter === "long-term" && profile.intent === "Long-term") || (filter === "meaningful" && profile.intent === "Meaningful dating") || (filter === "new" && profile.intent === "New connection");
-    return matchesQuery && matchesFilter;
-  }), [filter, query]);
+    const matchesRole = role === "all" || (role === "chooser" && profile.role === "Chooser") || (role === "chosen" && profile.role === "Chosen");
+    const matchesAge = ageRange === "all" || (ageRange === "30-34" && profile.age >= 30 && profile.age <= 34) || (ageRange === "35-39" && profile.age >= 35 && profile.age <= 39) || (ageRange === "40-45" && profile.age >= 40 && profile.age <= 45);
+    const matchesCity = city === "all" || profile.city === city;
+    const matchesIntention = intention === "all" || profile.intent === intention;
+    return matchesQuery && matchesRole && matchesAge && matchesCity && matchesIntention;
+  }), [ageRange, city, intention, query, role]);
   const shown = profiles.slice(0, visible);
-  const selectFilter = (next: Filter) => { setFilter(next); setVisible(12); };
+  const selectRole = (next: RoleFilter) => { setRole(next); setVisible(12); };
+  const resetFilters = () => { setRole("all"); setAgeRange("all"); setCity("all"); setIntention("all"); setQuery(""); setVisible(12); };
+  const hasActiveFilters = role !== "all" || ageRange !== "all" || city !== "all" || intention !== "all" || Boolean(query);
   const intentLabel = (intent: typeof demoProfiles[number]["intent"]) => intent === "Long-term" ? t.longTerm : intent === "Meaningful dating" ? t.meaningful : t.newConnection;
 
   return <AppShell>
@@ -118,13 +158,7 @@ export default function DemoDirectory() {
             <label className="relative block min-w-0 flex-1 lg:max-w-xl"><Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#896A2B]" /><input value={query} onChange={event => { setQuery(event.target.value); setVisible(12); }} placeholder={t.search} className="h-12 w-full rounded-2xl border border-[#17365D]/15 bg-[#FFFEFB] pl-11 pr-4 text-sm text-[#142A49] outline-none placeholder:text-[#68758A] focus:border-[#896A2B] focus:ring-4 focus:ring-[#F7D989]/35" /></label>
             <p className="inline-flex items-center gap-2 text-sm font-medium text-[#516078]"><UsersRound className="size-4 text-[#896A2B]" />{t.count} <b className="font-semibold text-[#142A49]">{profiles.length}</b> {t.people}</p>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2" aria-label="Demo profile filters">
-            <FilterButton active={filter === "all"} onClick={() => selectFilter("all")} label={t.all} />
-            <FilterButton active={filter === "chooser"} onClick={() => selectFilter("chooser")} label={t.chooser} />
-            <FilterButton active={filter === "chosen"} onClick={() => selectFilter("chosen")} label={t.chosen} />
-            <FilterButton active={filter === "long-term"} onClick={() => selectFilter("long-term")} label={t.longTerm} />
-            <FilterButton active={filter === "meaningful"} onClick={() => selectFilter("meaningful")} label={t.meaningful} />
-          </div>
+          <div className="mt-5 border-t border-[#17365D]/10 pt-5"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[.14em] text-[#896A2B]">{t.role}</p>{hasActiveFilters ? <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#17365D] hover:text-[#896A2B]"><RotateCcw className="size-3.5" />{t.clearFilters}</button> : null}</div><div className="mt-3 flex flex-wrap gap-2" aria-label="Demo profile role filters"><FilterButton active={role === "all"} onClick={() => selectRole("all")} label={t.all} /><FilterButton active={role === "chooser"} onClick={() => selectRole("chooser")} label={t.chooser} /><FilterButton active={role === "chosen"} onClick={() => selectRole("chosen")} label={t.chosen} /></div><div className="mt-5 grid gap-3 sm:grid-cols-3"><SelectFilter label={t.age} value={ageRange} onChange={value => { setAgeRange(value as AgeFilter); setVisible(12); }}><option value="all">{t.allAges}</option><option value="30-34">{t.age30}</option><option value="35-39">{t.age35}</option><option value="40-45">{t.age40}</option></SelectFilter><SelectFilter label={t.city} value={city} onChange={value => { setCity(value); setVisible(12); }}><option value="all">{t.allCities}</option>{cities.map(item => <option key={item} value={item}>{item}</option>)}</SelectFilter><SelectFilter label={t.intention} value={intention} onChange={value => { setIntention(value); setVisible(12); }}><option value="all">{t.allIntentions}</option><option value="Long-term">{t.longTerm}</option><option value="Meaningful dating">{t.meaningful}</option><option value="New connection">{t.newConnection}</option></SelectFilter></div></div>
         </div>
 
         <div className="mt-10 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#896A2B]">{t.profiles}</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.04em] text-[#142A49] sm:text-4xl">{profiles.length} {t.people}</h2></div><Filter className="size-5 text-[#896A2B]" /></div>
@@ -140,4 +174,8 @@ export default function DemoDirectory() {
 
 function FilterButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
   return <button type="button" onClick={onClick} className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${active ? "bg-[#17365D] text-white shadow-sm" : "border border-[#17365D]/12 bg-[#F9F8F5] text-[#40526A] hover:border-[#896A2B]/50 hover:bg-[#FFF9E9]"}`}>{active ? <Check className="mr-1 inline size-3.5" /> : null}{label}</button>;
+}
+
+function SelectFilter({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: React.ReactNode }) {
+  return <label className="block"><span className="mb-1.5 block text-xs font-semibold text-[#596981]">{label}</span><select value={value} onChange={event => onChange(event.target.value)} className="h-11 w-full rounded-xl border border-[#17365D]/15 bg-[#FFFEFB] px-3 text-sm font-medium text-[#17365D] outline-none focus:border-[#896A2B] focus:ring-4 focus:ring-[#F7D989]/35">{children}</select></label>;
 }
